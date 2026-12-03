@@ -24,15 +24,25 @@ function element(name: string, text: string, attrs = "") {
   return `<${name}${attrs}>${xml(text)}</${name}>`
 }
 
+// An EN copy (the Fallback) opens with the notice that the post is in
+// English, on the feed's Lang.
+function description(lang: Lang, post: Post) {
+  if (!post.fallback) return post.excerpt
+  return [MESSAGES[lang]["post.fallback"], post.excerpt]
+    .filter(Boolean)
+    .join(" ")
+}
+
 function item(origin: string, lang: Lang, post: Post) {
   const link = pageUrl(origin, lang, `blog/${encodeURIComponent(post.slug)}`)
+  const text = description(lang, post)
   return [
     "<item>",
     element("title", post.title),
     element("link", link),
     element("guid", link, ' isPermaLink="true"'),
     element("pubDate", new Date(post.publishedAt).toUTCString()),
-    post.excerpt && element("description", post.excerpt),
+    text && element("description", text),
     ...post.tags.map((tag) => element("category", tag.name)),
     "</item>",
   ]
