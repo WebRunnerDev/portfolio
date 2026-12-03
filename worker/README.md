@@ -262,8 +262,8 @@ ADR-0003: one PDF per Lang, printed from the Print CV (`/{lang}/cv/print`, `docs
 
 `GET /{lang}/rss.xml` (`worker/rss/serve.ts`, before Meta Injection): RSS 2.0 of the Blog on a Lang. A path whose first segment is not a Lang goes to the pages.
 
-- **Items:** the 20 newest published Posts with a Translation of their own on the Lang (`readFeedPosts`), no Fallback: the `kk` feed has no EN copies, the `en` one has every Post. Drafts never.
-- **Item:** `title`, `link` and `guid isPermaLink="true"` (the post's absolute URL), `pubDate` (RFC 822, `toUTCString()`), `description` (the excerpt, left out when empty), a `category` per Tag.
+- **Items:** the 20 newest published Posts on the Lang (`readFeedPosts`), with the Fallback: a Post without a Translation there comes as its EN one, so every feed has every Post. Drafts never.
+- **Item:** `title`, `link` and `guid isPermaLink="true"` (the post's absolute URL on the feed's Lang), `pubDate` (RFC 822, `toUTCString()`), `description` (the excerpt, left out when empty), a `category` per Tag. An EN copy's `description` opens with `post.fallback` on the feed's Lang («Этот пост доступен на английском.»), also when the excerpt is empty: RSS has no plate.
 - **Channel:** `title` and `description` as the Blog on that Lang (`nav.blog`, `meta.blog`), `link` to `/{lang}/blog`, `language`, `atom:link rel="self"`. URLs use the request's origin.
 - **Escaping:** every text goes through `xml()`: `& < > " '` escaped, the C0 control characters XML 1.0 forbids dropped.
 - **Headers:** `Content-Type: application/rss+xml; charset=utf-8`, `Cache-Control: public, max-age=60` (as the Public API), `nosniff`; `X-Robots-Tag: noindex` on previews. `HEAD` without a body, other methods 405. D1 failing → 503.

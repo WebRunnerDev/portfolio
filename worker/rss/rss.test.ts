@@ -83,24 +83,37 @@ describe("/{lang}/rss.xml", () => {
     expect(xml).not.toContain("Secret")
   })
 
-  it("leaves out the Fallback: only Posts translated on the Lang", async () => {
+  it("carries the Fallback: EN copies say the post is in English", async () => {
     const xml = await (await feed("/ru/rss.xml")).text()
-    expect(all(xml, "title")).toEqual(["Блог · WebRunner", "Кэш на краю"])
+    expect(all(xml, "title")).toEqual([
+      "Блог · WebRunner",
+      "Кэш на краю",
+      "Old one",
+    ])
     expect(all(xml, "link")).toEqual([
       "https://webrunner.dev/ru/blog",
       "https://webrunner.dev/ru/blog/edge",
+      "https://webrunner.dev/ru/blog/old",
     ])
     expect(all(xml, "description")).toEqual([
       "Записи о веб-разработке.",
       "Что хранит Worker.",
+      "Этот пост доступен на английском.",
     ])
     expect(all(xml, "category")).toEqual(["Cloudflare", "R&amp;D"])
     expect(all(xml, "language")).toEqual(["ru"])
-    expect(xml).not.toContain("Old one")
     expect(xml).not.toContain("Секрет")
   })
 
-  it("is an empty channel on a Lang with no Posts", async () => {
+  it("puts the notice before the excerpt of an EN copy", async () => {
+    const xml = await (await feed("/kk/rss.xml")).text()
+    expect(all(xml, "description")[1]).toBe(
+      "Бұл жазба ағылшын тілінде қолжетімді. What a Worker keeps."
+    )
+  })
+
+  it("is an empty channel with no published Posts", async () => {
+    await env.DB.prepare(`UPDATE post SET status = 'draft'`).run()
     const xml = await (await feed("/kk/rss.xml")).text()
     expect(all(xml, "title")).toEqual(["Блог · WebRunner"])
     expect(xml).not.toContain("<item>")
@@ -115,7 +128,7 @@ describe("/{lang}/rss.xml", () => {
           env.DB.prepare(
             `INSERT INTO post (id, slug, status, published_at)
             VALUES (?1, ?2, 'published', ?3)`
-          ).bind(id, `p${id}`, `2025-12-${day}T00:00:00.000Z`),
+          ).bind(id, `p${id}`, `2027-01-${day}T00:00:00.000Z`),
           env.DB.prepare(
             `INSERT INTO post_translation
               (post_id, lang, title, excerpt, body, reading_minutes)
