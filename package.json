@@ -21,6 +21,7 @@
     "db:migrate": "node scripts/d1-migrate.mjs",
     "db:migrate:preview": "node scripts/d1-migrate.mjs --preview",
     "db:seed-cv": "node scripts/seed-cv.mjs",
+    "cf:traffic": "node scripts/cf-traffic.mjs",
     "prepare": "husky"
   },
   "dependencies": {
